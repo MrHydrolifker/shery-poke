@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Pokémon Card Viewer (Rainbow Holo 3D Effect)</title>
+  <style>
+    #search-bar {
+      display: block;
+      margin: 40px auto 24px auto;
+      padding: 12px 18px;
+      width: 290px;
+      font-size: 1.18rem;
+      border: 2px solid #7ec19c;
+      border-radius: 32px;
+      outline: none;
+      transition: box-shadow 0.25s, border-color 0.25s;
+      box-shadow: 0 2px 16px #55b68018;
+      background: #fff;
+    }
+    #search-bar:focus {
+      border-color: #31a86c;
+      box-shadow: 0 4px 18px #31a86c33;
+    }
+    #display-area {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 320px;
+    }
+    .flip-wrapper {
+      width: 320px; height: 450px;
+      perspective: 800px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .pokemon-card {
+      width: 100%; height: 100%;
+      position: relative;
+      transition: transform 0.2s cubic-bezier(.07,.94,.54,1.27), box-shadow 0.25s;
+      cursor: pointer;
+      transform-style: preserve-3d;
+      box-shadow: 0 18px 64px rgba(42,42,69,0.64), 0 3px 16px #e2e8f0a0;
+      border-radius: 18px;
+      overflow: visible;
+    }
+    .card-side {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      backface-visibility: hidden;
+      border-radius: 18px;
+      box-shadow: 0 2px 24px #0003;
+      overflow: hidden;
+    }
+    .front-face img, .back-face img, .card-back-img {
+      width: 100%; height: 100%; object-fit: cover;
+      display: block;
+      border-radius: 18px;
+    }
+    .back-face {
+      transform: rotateY(180deg);
+    }
+
+   
+
+    /* Glare Layer */
+    .pokemon-card[data-rarity="rare-rainbow"] .card-glare {
+      position: absolute; left:0; top:0; width:100%; height:100%; border-radius: 18px;
+      z-index: 6; pointer-events: none;
+      background-image: 
+        radial-gradient(farthest-corner circle at var(--pointer-x) var(--pointer-y), hsl(0,0%,80%), hsla(187, 10%, 85%, 0.20) 40%, hsl(197, 6%, 25%) 120%);
+      filter: brightness(.92) contrast(1.7);
+      opacity: calc(var(--pointer-from-center) * 0.85);
+      mix-blend-mode: hard-light;
+      transition: background-position 0.18s, opacity 0.14s;
+    }
+  </style>
+</head>
+<body>
+  <input type="text" id="search-bar" placeholder="Search Pokémon by name..."/>
+  <div id="display-area"></div>
+  <script>
+    let pokemonCards = [];
+    fetch('cards.json')
+      .then(response => response.json())
+      .then(data => {
+        pokemonCards = Array.isArray(data) ? data : Object.values(data);
+      });
+
+    const displayArea = document.getElementById('display-area');
+    const cardBackImageUrl = "https://tcg.pokemon.com/assets/img/global/tcg-card-back-2x.jpg";
+
+    document.getElementById('search-bar').addEventListener('input', function () {
+      const searchValue = this.value.trim().toLowerCase();
+      if (!searchValue) {
+        displayArea.innerHTML = '';
+        return;
+      }
+      const selectedPokemonCard = pokemonCards.find(
+        pokemon => pokemon.name.toLowerCase().includes(searchValue)
+      );
+      if (!selectedPokemonCard) {
+        displayArea.innerHTML = '';
+        return;
+      }
+
+      // Rarity is demo'd on every card, or put real rarity here
+      displayArea.innerHTML = `
+        <div class="flip-wrapper">
+          <div class="pokemon-card" data-rarity="rare-rainbow" id="selected-pokemon-card">
+            <div class="card-side front-face">
+              <img src="${selectedPokemonCard.images.large || selectedPokemonCard.images.small}" alt="">
+            </div>
+            <div class="card-side back-face">
+              <img class="card-back-img" src="${cardBackImageUrl}" alt="Pokémon Card Back">
+            </div>
+            <div class="card-shine"></div>
+            <div class="card-glare"></div>
+          </div>
+        </div>
+      `;
+      applyTiltGlareAndFlipEffect();
+    });
+
+    function applyTiltGlareAndFlipEffect() {
+      const cardElement = document.getElementById('selected-pokemon-card');
+      if (!cardElement) return;
+      let isCardFlipped = false;
+
+      cardElement.addEventListener('mousemove', function (event) {
+        const rect = cardElement.getBoundingClientRect();
+        const mouseX = event.clientX - rect.left, mouseY = event.clientY - rect.top;
+        const centerX = rect.width / 2, centerY = rect.height / 2;
+        const normX = (mouseX - centerX) / centerX; // -1 to +1
+        const normY = (mouseY - centerY) / centerY;
+        const rotateX = normY * 12;
+        const rotateY = normX * 12;
+        const flipBase = isCardFlipped ? 180 : 0;
+        cardElement.style.transform =
+          `perspective(800px) scale(1.04) rotateX(${-rotateX}deg) rotateY(${rotateY + flipBase}deg)`;
+
+        // Dynamic shine & glare (CSS custom properties)
+        cardElement.style.setProperty('--pointer-x', `${(mouseX / rect.width * 100).toFixed(1)}%`);
+        cardElement.style.setProperty('--pointer-y', `${(mouseY / rect.height * 100).toFixed(1)}%`);
+        // from center
+        const dist = Math.sqrt(normX*normX + normY*normY);
+        cardElement.style.setProperty('--pointer-from-center', dist.toFixed(3));
+        cardElement.style.setProperty('--pointer-from-left', (mouseX/rect.width).toFixed(3));
+        cardElement.style.setProperty('--pointer-from-top', (mouseY/rect.height).toFixed(3));
+      });
+
+      cardElement.addEventListener('mouseleave', function () {
+        cardElement.style.transform = isCardFlipped
+          ? 'perspective(800px) rotateY(180deg)'
+          : '';
+        cardElement.style.setProperty('--pointer-x', `50%`);
+        cardElement.style.setProperty('--pointer-y', `53%`);
+        cardElement.style.setProperty('--pointer-from-center', `0.7`);
+        cardElement.style.setProperty('--pointer-from-left', `0.5`);
+        cardElement.style.setProperty('--pointer-from-top', `0.53`);
+      });
+
+      cardElement.addEventListener('click', function () {
+        isCardFlipped = !isCardFlipped;
+        cardElement.style.transition = "transform 0.85s cubic-bezier(.58,.05,.44,1.23)";
+        cardElement.style.transform = isCardFlipped
+          ? 'perspective(800px) rotateY(180deg)'
+          : '';
+        setTimeout(() => {
+          cardElement.style.transition = "transform 0.2s cubic-bezier(.07,.94,.54,1.27)";
+        }, 900);
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Pokémon Card 360° Tilt Search</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css?family=Roboto:700,400&display=swap" rel="stylesheet">
+  <style>
+    :root { --card-aspect: 0.718; --card-radius: 18px; }
+    body {
+      margin: 0; font-family: 'Roboto', sans-serif;
+      background: linear-gradient(to top right, #ffd700, #49d0b0, #58abf6);
+      min-height: 100vh; color: #222;
+    }
+    .card-search-section {
+      padding: 48px 0 32px 0; text-align: center;
+    }
+    #cardSearchBar {
+      font-size: 1.15rem; padding: 10px 18px; width: 320px;
+      border-radius: 14px; border: 1px solid #58abf6; margin-bottom: 28px;
+      outline: none; transition: box-shadow 0.2s;
+      box-shadow: 0 2px 10px #58abf64a;
+    }
+    #cardSearchBar:focus { box-shadow: 0 3px 17px #58abf6a3; }
+    .card-list {
+      position: relative;
+      display: flex; justify-content: center; align-items: center;
+      min-height: 440px; padding: 0; gap: 24px; overflow: visible;
+    }
+    .card {
+      width: 325px; aspect-ratio: var(--card-aspect);
+      position: relative; margin: 0;
+      transition: box-shadow 0.35s, opacity 0.3s, filter 0.3s, transform 0.6s cubic-bezier(.18,.93,.54,1), z-index 0.25s;
+      z-index: 1; flex-shrink: 0;
+    }
+    .card:not(.selected) {
+      opacity: 0.74; filter: grayscale(18%) blur(1.2px); transform: scale(0.9);
+    }
+    .card.selected {
+      position: absolute;
+      left: 50%; top: 55%;
+      transform: translate(-50%,-60%) scale(1.25);
+      z-index: 20; opacity: 1; filter: none;
+      box-shadow: 0 24px 140px #297eb744, 0 0 22px 4px gold;
+    }
+    .card-inner {
+      width: 100%; height: 100%; border-radius: var(--card-radius);
+      transition: transform 0.47s cubic-bezier(0.18,0.93,0.54,1);
+      transform-style: preserve-3d; position: relative;
+    }
+    .card-face {
+      width: 100%; height: 100%; border-radius: var(--card-radius);
+      position: absolute; top: 0; left: 0;
+      overflow: hidden; backface-visibility: hidden;
+      display: flex; flex-direction: column; align-items: stretch; justify-content: flex-end;
+      background: #fff;
+    }
+    .card-front { z-index:3; }
+    .card-back {
+      background: linear-gradient(120deg, #eaf1fb 30%, #ffd7007f 75%);
+      align-items: center; justify-content: center;
+      display: flex; flex-direction: column;
+      transform: rotateY(180deg); z-index:2;
+    }
+    .card-img, .card-back-img {
+      width: 100%; height: 100%; object-fit: cover;
+      border-radius: var(--card-radius); box-shadow: none;
+      display: block; position: absolute; left: 0; top: 0; z-index: 1;
+      background: #fff;
+    }
+    .card-info {
+      position: absolute; bottom: 0; left: 0; width: 100%;
+      background: linear-gradient(0deg, #111a 77%, transparent 100%);
+      color: #fff; padding: 18px 15px 13px 16px; z-index: 2;
+      font-size: 1.12rem; font-weight: 500;
+      text-shadow: 0 3px 7px #000b; pointer-events: none; box-sizing: border-box;
+    }
+    .card-info .name {
+      font-weight: bold; font-size: 1.22rem;
+      margin-bottom: 3px; letter-spacing: 0.03em;
+    }
+    .card-info .details {
+      font-size: 0.98rem; opacity: 0.94;
+    }
+  </style>
+</head>
+<body>
+  <div class="card-search-section">
+    <input type="text" id="cardSearchBar" placeholder="Search Pokémon card..." autocomplete="off"/>
+    <div class="card-list">
+      <div class="card" id="searchCard" tabindex="0">
+        <div class="card-inner" style="transform: rotateY(180deg);">
+          <div class="card-face card-front">
+            <img class="card-img" src="" alt="" />
+            <div class="card-info">
+              <div class="name"></div>
+              <div class="details"></div>
+            </div>
+          </div>
+          <div class="card-face card-back">
+            <img class="card-back-img" src="https://tcg.pokemon.com/assets/img/global/tcg-card-back-2x.jpg" alt="Pokémon Card Back" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    let allCards = [];
+
+    // Fetch cards.json (supports array or single-object file)
+    fetch('cards.json')
+      .then(response => response.json())
+      .then(data => {
+        if (Array.isArray(data)) allCards = data;
+        else if (data.cards) allCards = data.cards;
+        else allCards = [data]; // single card object
+      });
+
+    const cardDiv = document.getElementById('searchCard');
+    const cardInner = cardDiv.querySelector('.card-inner');
+    const cardImg = cardDiv.querySelector('.card-img');
+    const cardBackImg = cardDiv.querySelector('.card-back-img');
+    const cardName = cardDiv.querySelector('.card-info .name');
+    const cardDetails = cardDiv.querySelector('.card-info .details');
+    const searchBar = document.getElementById('cardSearchBar');
+
+    // Start flipped (card back)
+    cardDiv.classList.remove('selected');
+    cardInner.style.transform = "rotateY(180deg)";
+    cardImg.src = ""; // No front image yet
+    cardName.textContent = "";
+    cardDetails.innerHTML = "";
+
+    searchBar.addEventListener('keydown', function(event) {
+      if (event.key === 'Enter') {
+        const searchTerm = searchBar.value.trim().toLowerCase();
+        if (allCards.length === 0) {
+          cardDiv.classList.remove('selected');
+          cardInner.style.transform = "rotateY(180deg)";
+          cardImg.src = "";
+          cardName.textContent = "Loading cards...";
+          cardDetails.innerHTML = "";
+          cardBackImg.src = "https://tcg.pokemon.com/assets/img/global/tcg-card-back-2x.jpg";
+          return;
+        }
+        const found = allCards.find(card =>
+          card.name && card.name.toLowerCase().includes(searchTerm)
+        );
+        if (found) {
+          cardDiv.classList.add('selected');
+          cardImg.src = found.images?.large || found.images?.small || "";
+          cardImg.alt = found.name || "";
+          cardName.textContent = found.name || "";
+          cardDetails.innerHTML =
+            (found.types?.join(', ') || "") + " · " +
+            (found.subtypes?.join(', ') || "") +
+            "<br>ID: "+(found.number || "")+" | "+(found.set || "")+"<br>"+(found.rarity||"");
+          cardBackImg.src = "https://tcg.pokemon.com/assets/img/global/tcg-card-back-2x.jpg";
+          cardBackImg.alt = "Pokémon Card Back";
+          cardInner.style.transform = "rotateY(0deg)";
+        } else {
+          cardDiv.classList.remove('selected');
+          cardInner.style.transform = "rotateY(180deg)";
+          cardImg.src = "";
+          cardName.textContent = "Not found";
+          cardDetails.innerHTML = "";
+          cardBackImg.src = "https://tcg.pokemon.com/assets/img/global/tcg-card-back-2x.jpg";
+        }
+      }
+    });
+
+    // 360° tilt effect for pointer
+    cardDiv.addEventListener('pointermove', e => {
+      const rect = cardDiv.getBoundingClientRect();
+      const percentX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+      const percentY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+      // Up to ±180° on both axes
+      const rotateY = percentX * 180;
+      const rotateX = -percentY * 180;
+      // If showing back, base flip is 180deg, else 0
+      const baseFlip = (cardInner.style.transform.includes("rotateY(180deg)")) ? 180 : 0;
+      cardInner.style.transform =
+        `rotateY(${baseFlip + rotateY}deg) rotateX(${rotateX}deg)`;
+    });
+    cardDiv.addEventListener('pointerleave', () => {
+      // Restore upright/front or flipped/back
+      if (cardDiv.classList.contains('selected')) {
+        cardInner.style.transform = "rotateY(0deg)";
+      } else {
+        cardInner.style.transform = "rotateY(180deg)";
+      }
+    });
+  </script>
+</body>
+</html>

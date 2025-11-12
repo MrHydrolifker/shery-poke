@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Pokémon Landing Page Redesign</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css?family=Roboto:700,400&display=swap" rel="stylesheet">
+  <style>
+    :root { --card-aspect: 0.718; --card-radius: 18px; }
+    .pokemon-card .card-glare {
+      position: absolute; left:0; top:0; width:100%; height:100%; border-radius: 18px;
+      z-index: 6; pointer-events: none;
+      background-image:
+        radial-gradient(farthest-corner circle at var(--pointer-x,50%) var(--pointer-y,53%), hsl(0,0%,80%), hsla(187, 10%, 85%, 0.20) 40%, hsl(197, 6%, 25%) 120%);
+      filter: brightness(.92) contrast(1.7);
+      opacity: calc(var(--pointer-from-center,0.7) * 0.85);
+      mix-blend-mode: hard-light;
+      transition: background-position 0.18s, opacity 0.14s;
+    }
+
+    .card-list {
+      position: relative;
+      display: flex;
+      gap: 24px;
+      justify-content: center;
+      flex-wrap: wrap;
+      padding-top: 60px;
+      padding-bottom: 60px;
+      min-height: 420px;
+      overflow: visible;
+    }
+    #search-bar {
+      display: block;
+      margin: 40px auto 24px auto;
+      padding: 12px 18px;
+      width: 290px;
+      font-size: 1.18rem;
+      border: 2px solid #7ec19c;
+      border-radius: 32px;
+      outline: none;
+      transition: box-shadow 0.25s, border-color 0.25s;
+      box-shadow: 0 2px 16px #55b68018;
+      background: #fff;
+    }
+    #search-bar:focus {
+      border-color: #31a86c;
+      box-shadow: 0 4px 18px #31a86c33;
+    }
+    #display-area {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 320px;
+    }
+    .flip-wrapper {
+      width: 320px; height: 450px;
+      perspective: 800px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .pokemon-card {
+      width: 285px;
+      aspect-ratio: var(--card-aspect);
+      position: relative;
+      overflow: visible;
+      margin: 0 4px 8px 4px;
+      cursor: pointer;
+      transform-style: preserve-3d;
+      outline: none;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.12);
+      background: none;
+      border-radius: 18px;
+      transition: box-shadow 0.3s;
+    }
+    .pokemon-card:focus {
+      box-shadow: 0 0 0 3px #55b68070, 0 2px 16px rgba(0,0,0,0.12);
+    }
+    .pokemon-card .card-inner {
+      width: 100%; height: 100%;
+      transition: transform 0.2s cubic-bezier(.07,.94,.54,1.27);
+      transform-style: preserve-3d;
+      position: relative;
+    }
+    .card-face {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      backface-visibility: hidden;
+      border-radius: 18px;
+      box-shadow: 0 2px 24px #0003;
+      overflow: hidden;
+      background: #f4f4fa;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: stretch;
+    }
+    .card-face.card-front { z-index: 2; }
+    .card-face.card-back { transform: rotateY(180deg); background: #fef6eb; z-index: 3; }
+    .card-img, .card-back-img {
+      width: 100%; height: 60%; object-fit: cover;
+      display: block; border-top-left-radius: 18px; border-top-right-radius: 18px; background: #e9ecef;
+    }
+    .card-info { padding: 16px; font-size: 1rem; }
+    .card-info .name { font-weight: bold; color: #3d7dca; font-size: 1.19rem; }
+    .card-info .details { color: #333; font-size: 0.95rem; margin-top: 4px; }
+    .card-face .info, .card-face .number { padding: 8px 12px 0 12px; color: #333; font-size: 1.1rem; }
+    .card-face .number { color: #ffcb05; font-size: 0.98rem; font-weight: bold; letter-spacing: 1px; }
+    .pokemon-card.flipped .card-inner {
+      transform: perspective(800px) rotateY(180deg) scale(1.04);
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <div class="navbar">
+    <div class="navbar-logo">Pokémon</div>
+    <div class="navbar-links">
+      <a href="#">Pokédex</a>
+      <a href="#">Games</a>
+      <a href="#">TCG</a>
+      <a href="#">Animation</a>
+      <a href="#">Events</a>
+      <a href="#">Login</a>
+    </div>
+  </div>
+  <div style="height:40px"></div>
+  <!-- Main Card Section -->
+  <div class="featured-cards">
+    <h2>Featured Cards</h2>
+    <div class="card-list" id="cardList"></div>
+  </div>
+  <input type="text" id="search-bar" placeholder="Search Pokémon by name..."/>
+  <div id="display-area"></div>
+  <script>
+    // Unified tilt/flip/glare
+    function enableCardTiltFlipGlare(cardContainer) {
+      const cardInner = cardContainer.querySelector('.card-inner');
+      let tiltX = 0, tiltY = 0, isFlipped = false;
+      cardContainer.addEventListener('pointermove', (e) => {
+        const rect = cardContainer.getBoundingClientRect();
+        const mouseX = e.clientX - rect.left, mouseY = e.clientY - rect.top;
+        const centerX = rect.width / 2, centerY = rect.height / 2;
+        const normX = (mouseX - centerX) / centerX;
+        const normY = (mouseY - centerY) / centerY;
+        tiltX = normY * 12; tiltY = normX * 12;
+        const flipBase = isFlipped ? 180 : 0;
+        cardInner.style.transform = `perspective(800px) scale(1.04) rotateX(${-tiltX}deg) rotateY(${flipBase + tiltY}deg)`;
+        cardContainer.style.setProperty('--pointer-x', `${(mouseX / rect.width * 100).toFixed(1)}%`);
+        cardContainer.style.setProperty('--pointer-y', `${(mouseY / rect.height * 100).toFixed(1)}%`);
+        const dist = Math.sqrt(normX*normX + normY*normY);
+        cardContainer.style.setProperty('--pointer-from-center', dist.toFixed(3));
+        cardContainer.style.setProperty('--pointer-from-left', (mouseX/rect.width).toFixed(3));
+        cardContainer.style.setProperty('--pointer-from-top', (mouseY/rect.height).toFixed(3));
+      });
+      cardContainer.addEventListener('pointerleave', () => {
+        tiltX = 0; tiltY = 0;
+        const flipBase = isFlipped ? 180 : 0;
+        cardInner.style.transform = `perspective(800px) scale(1.04) rotateX(0deg) rotateY(${flipBase}deg)`;
+        cardContainer.style.setProperty('--pointer-x', `50%`);
+        cardContainer.style.setProperty('--pointer-y', `53%`);
+        cardContainer.style.setProperty('--pointer-from-center', `0.7`);
+        cardContainer.style.setProperty('--pointer-from-left', `0.5`);
+        cardContainer.style.setProperty('--pointer-from-top', `0.53`);
+      });
+      cardContainer.addEventListener('click', () => {
+        tiltX = 0; tiltY = 0;
+        cardInner.style.transform = `perspective(800px) scale(1.04) rotateX(0deg) rotateY(${isFlipped ? 0 : 180}deg)`;
+        isFlipped = !isFlipped;
+        cardContainer.classList.toggle('flipped', isFlipped);
+        cardInner.style.transition = "transform 0.75s cubic-bezier(.58,.05,.44,1.23)";
+        setTimeout(() => {
+          cardInner.style.transition = "transform 0.2s cubic-bezier(.07,.94,.54,1.27)";
+        }, 900);
+      });
+      cardContainer.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') cardContainer.click();
+      });
+    }
+
+    // Demo featured cards
+    const cards = [
+      { name: "Pikachu", details: "Lightning · Basic | Rare Secret<br>#160 | swsh12pt5", img: "https://images.pokemontcg.io/swsh12pt5/160.png" },
+      { name: "Flareon VMAX", details: "Fire · VMAX | Rare Rainbow<br>#SWSH180 | swshp", img: "https://images.pokemontcg.io/swshp/SWSH180.png" },
+      { name: "Vaporeon VMAX", details: "Water · VMAX | Rare Rainbow<br>#SWSH182 | swshp", img: "https://images.pokemontcg.io/swshp/SWSH182.png" },
+      { name: "Jolteon VMAX", details: "Lightning · VMAX | Rare Rainbow<br>#SWSH184 | swshp", img: "https://images.pokemontcg.io/swshp/SWSH184.png" }
+    ];
+    const cardList = document.getElementById('cardList');
+    cards.forEach((c) => {
+      const cardDiv = document.createElement('div');
+      cardDiv.className = "pokemon-card";
+      cardDiv.setAttribute("tabindex", 0);
+      cardDiv.innerHTML = `
+        <div class="card-inner">
+          <div class="card-face card-front">
+            <img class="card-img" src="${c.img}" alt="${c.name}">
+            <div class="card-info">
+              <div class="name">${c.name}</div>
+              <div class="details">${c.details}</div>
+            </div>
+            <div class="card-glare"></div>
+          </div>
+          <div class="card-face card-back">
+            <img class="card-back-img" src="https://tcg.pokemon.com/assets/img/global/tcg-card-back-2x.jpg" alt="Pokémon Card Back">
+            <div class="info">${c.name}</div>
+            <div class="number">Pokémon Trading Card Game</div>
+            <div class="card-glare"></div>
+          </div>
+        </div>
+      `;
+      enableCardTiltFlipGlare(cardDiv);
+      cardList.appendChild(cardDiv);
+    });
+
+    // Optional: If you want search to also work, provide a cards.json, otherwise this will be a "no result found" demo.
+    let pokemonCards = [];
+    fetch('cards.json').then(res => res.json()).then(data => {
+      pokemonCards = Array.isArray(data) ? data : Object.values(data);
+    }).catch(()=>{});
+
+    const displayArea = document.getElementById('display-area');
+    const cardBackImageUrl = "https://tcg.pokemon.com/assets/img/global/tcg-card-back-2x.jpg";
+    document.getElementById('search-bar').addEventListener('input', function () {
+      const searchValue = this.value.trim().toLowerCase();
+      displayArea.innerHTML = '';
+      if (!searchValue) return;
+      const selectedPokemonCard = pokemonCards.find(
+        card => card.name.toLowerCase().includes(searchValue)
+      );
+      if (!selectedPokemonCard) return;
+      displayArea.innerHTML = `
+        <div class="flip-wrapper">
+          <div class="pokemon-card" id="selected-pokemon-card" tabindex="0">
+            <div class="card-inner">
+              <div class="card-face card-front">
+                <img class="card-img" src="${selectedPokemonCard.images.large || selectedPokemonCard.images.small}" alt="">
+                <div class="card-glare"></div>
+              </div>
+              <div class="card-face card-back">
+                <img class="card-back-img" src="${cardBackImageUrl}" alt="Pokémon Card Back">
+                <div class="card-glare"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      enableCardTiltFlipGlare(document.getElementById('selected-pokemon-card'));
+    });
+  </script>
+</body>
+</html>

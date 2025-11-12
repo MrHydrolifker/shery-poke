@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Pokémon Landing Page Redesign</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+  <!-- Add dotLottie component for Lottie placeholders -->
+  <script src="https://unpkg.com/@lottiefiles/dotlottie-wc@0.8.5/dist/dotlottie-wc.js" type="module"></script>
+  <link href="https://fonts.googleapis.com/css?family=Roboto:700,400&display=swap" rel="stylesheet">
+  <style>
+    :root { --card-aspect: 0.718; --card-radius: 18px; }
+ :root { --card-aspect: 0.718; --card-radius: 18px; }
+
+
+
+
+
+
+.news-cards-row {
+  display: flex;
+  gap: 32px;
+  justify-content: center;
+  align-items: stretch;
+  margin: 48px 0 32px 0;
+  flex-wrap: wrap;
+}
+
+.news-card {
+  background: linear-gradient(135deg, #ffffff 60%, #ffe183 100%);
+  border-radius: 18px;
+  box-shadow: 0 6px 36px rgba(50,60,90,0.11), 0 1.5px 5px rgba(255,203,5,0.11);
+  overflow: hidden;
+  width: 350px;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.22s, box-shadow 0.22s;
+  min-height: 470px;
+  position: relative;
+}
+.news-card:hover {
+  transform: translateY(-8px) scale(1.034);
+  box-shadow: 0 22px 48px #ffcb0544, 0 1.5px 20px #ffe18355;
+  z-index: 2;
+}
+.news-img {
+  width: 100%;
+  height: 195px;
+  object-fit: cover;
+  display: block;
+  background: #f0f6fb;
+}
+.news-content {
+  padding: 28px 24px 32px 24px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.news-title {
+  color: #2d66b9;
+  font-size: 1.28rem;
+  font-weight: 600;
+  line-height: 1.22;
+  margin-bottom: 12px;
+  text-shadow: 0 1px 0 #fff5;
+}
+.news-desc {
+  color: #343144;
+  font-size: 1.05rem;
+  line-height: 1.5;
+  margin-bottom: 26px;
+  flex: 1;
+}
+.news-link {
+  font-weight: bold;
+  color: #ffcb05;
+  text-decoration: none;
+  margin-top: auto;
+  letter-spacing: 0.5px;
+  font-size: 1.08rem;
+  transition: color 0.18s;
+}
+.news-link:hover {
+  color: #3d7dca;
+  text-decoration: underline;
+}
+@media (max-width: 1000px) {
+  .news-cards-row { flex-direction: column; align-items: center; gap: 36px; }
+  .news-card { width: 98vw; min-width: 0; }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ .pokemon-card[data-rarity="rare-rainbow"] .card-glare {
+      position: absolute; left:0; top:0; width:100%; height:100%; border-radius: 18px;
+      z-index: 6; pointer-events: none;
+      background-image: 
+        radial-gradient(farthest-corner circle at var(--pointer-x) var(--pointer-y), hsl(0,0%,80%), hsla(187, 10%, 85%, 0.20) 40%, hsl(197, 6%, 25%) 120%);
+      filter: brightness(.92) contrast(1.7);
+      opacity: calc(var(--pointer-from-center) * 0.85);
+      mix-blend-mode: hard-light;
+      transition: background-position 0.18s, opacity 0.14s;
+    }
+
+
+
+
+
+
+
+
+
+ 
+.card-list {
+  position: relative;
+  display: flex;
+  gap: 24px;
+  justify-content: center;
+  flex-wrap: wrap;
+  padding-top: 110px;
+  padding-bottom: 110px;
+  min-height: 420px;
+  overflow: visible;
+}
+
+.card {
+  width: 20%;
+  aspect-ratio: var(--card-aspect);
+  position: relative;
+  overflow: visible;
+  margin: 0;
+  transition:
+    box-shadow 0.35s,
+    opacity 0.3s,
+    filter 0.3s,
+    transform 0.6s cubic-bezier(.18,.93,.54,1),
+    left 0.6s cubic-bezier(.18,.93,.54,1),
+    z-index 0.25s;
+  z-index: 1;
+  flex-shrink: 0;
+}
+#search-bar {
+      display: block;
+      margin: 40px auto 24px auto;
+      padding: 12px 18px;
+      width: 290px;
+      font-size: 1.18rem;
+      border: 2px solid #7ec19c;
+      border-radius: 32px;
+      outline: none;
+      transition: box-shadow 0.25s, border-color 0.25s;
+      box-shadow: 0 2px 16px #55b68018;
+      background: #fff;
+    }
+    #search-bar:focus {
+      border-color: #31a86c;
+      box-shadow: 0 4px 18px #31a86c33;
+    }
+    #display-area {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 320px;
+    }
+    .flip-wrapper {
+      width: 320px; height: 450px;
+      perspective: 800px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .pokemon-card {
+      width: 100%; height: 100%;
+      position: relative;
+      transition: transform 0.2s cubic-bezier(.07,.94,.54,1.27);
+      cursor: pointer;
+      transform-style: preserve-3d;
+    }
+    .card-side {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      backface-visibility: hidden;
+      border-radius: 18px;
+      box-shadow: 0 2px 24px #0003;
+      overflow: hidden;
+    }
+    .front-face img, .back-face img {
+      width: 100%; height: 100%; object-fit: cover;
+      display: block;
+    }
+    .back-face {
+      transform: rotateY(180deg);
+    }
+.card:not(.selected) {
+  opacity: 0.74;
+  filter: grayscale(18%) blur(1.2px);
+  transform: scale(0.9);
+}
+
+.card.selected {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%,-60%) scale(1.5); /* enlarge & center */
+  z-index: 20;
+  opacity: 1;
+  filter: none;
+  
+}
+
+.card-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--card-radius);
+  transition: transform 0.47s cubic-bezier(0.18,0.93,0.54,1);
+  transform-style: preserve-3d;
+}
+.card.selected .card-inner.flipping {
+  animation: flip2x 1.05s cubic-bezier(0.58,0.05,0.44,1.23);
+}
+@keyframes flip2x {
+  0%   { transform: rotateY(0); }
+  33%  { transform: rotateY(180deg); }
+  66%  { transform: rotateY(360deg);}
+  100% { transform: rotateY(360deg);}
+}
+.card.flipped .card-inner { transform: rotateY(180deg); }
+
+.card-face {
+  width: 100%; height: 100%; border-radius: var(--card-radius);
+  position: absolute; top: 0; left: 0;
+  overflow: hidden; backface-visibility: hidden;
+  display: flex; flex-direction: column; align-items: stretch; justify-content: flex-end;
+}
+.card-front { background: #fff; }
+.card-back {
+  transform: rotateY(180deg);
+  background: linear-gradient(120deg, #eaf1fb 30%, #ffd7007f 75%);
+  align-items: center;
+  justify-content: center;
+  display: flex;
+  flex-direction: column;
+}
+.card-img, .card-back-img {
+  width: 100%; height: 100%; object-fit: cover;
+  border-radius: var(--card-radius); box-shadow: none;
+  display: block; position: absolute; left: 0; top: 0; z-index: 1;
+}
+.card-info {
+  position: absolute; bottom: 0; left: 0; width: 100%;
+  background: linear-gradient(0deg, #000a 77%, transparent 100%);
+  color: #fff; padding: 20px 14px 13px 16px; z-index: 2;
+  font-size: 1.09rem; font-weight: 500;
+  text-shadow: 0 3px 7px #000b; pointer-events: none; box-sizing: border-box;
+}
+.card-holo {
+  pointer-events: none;
+  position: absolute; left: 0; top: 0;
+  width: 100%; height: 100%; border-radius: var(--card-radius);
+  opacity: 0.95;
+  z-index: 3;
+  background:
+    repeating-linear-gradient(135deg, #fff7 0 10px, transparent 12px 40px),
+    conic-gradient(from 40deg, #ffd7006c 18%, #58abf669 27%, #ffcb059c 38%, #fff3 61%, #9cf5733a 84%, transparent 99%);
+  mix-blend-mode: lighten;
+  filter: blur(0.55px) brightness(1.16) saturate(1.45);
+}
+.card.flipped .card-holo { opacity: 0 !important; }
+.card-back-img { background: linear-gradient(120deg, #eaf1fb 40%, #ffd7007f 80%);}
+.card-back .info {
+  color: #2b61bd; font-size: 1.19rem; font-weight: 600; margin-top: 32px; text-shadow: 0 1px 6px #fff7;
+}
+.card-back .number {
+  color: #6d7ec1; margin-top: 5px; font-size: 0.98rem; opacity: 0.87;
+}
+
+
+    body {
+      margin: 0; font-family: 'Roboto', sans-serif;
+      background: linear-gradient(to top right, #ffd700, #49d0b0, #58abf6);
+      color: #333;
+      cursor: none;
+    }
+    .navbar { background: #fff; padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 8px rgba(50,50,50,0.1);}
+    .navbar-logo { font-size: 2rem; color: #ffcb05; letter-spacing: 2px; font-weight: bold;}
+    .navbar-links { display: flex; align-items: center;}
+    .navbar-links a { text-decoration: none; color: #3d7dca; margin-left: 30px; font-weight: bold; transition: color 0.2s; display: flex; align-items: center;}
+    .navbar-links a:hover { color: #ff6262;}
+    .navbar-links svg { margin-right: 8px;}
+    .hero { padding: 60px 40px; display: flex; align-items: center; justify-content: space-between;}
+    .hero-info { max-width: 50%; }
+    .hero-title { font-size: 3rem; margin-bottom: 10px; color: #3d7dca; font-weight: bold;}
+    .hero-desc { font-size: 1.5rem; margin-bottom: 20px; color: #495a80;}
+    .hero-btn { padding: 14px 28px; background: #ffcb05; color: #3d7dca; border: none; border-radius: 30px; font-size: 1.1rem; cursor: pointer; font-weight: bold; box-shadow: 0 4px 24px rgba(50,50,50,0.10);}
+    .hero-img img { width: 480px; border-radius: 20px; box-shadow: 0 8px 32px rgba(50,50,50,0.10);}
+    .tiles { display: flex; justify-content: center; gap: 32px; margin: 60px 0;}
+    .tile { background: #fff; border-radius: 14px; padding: 30px 18px; box-shadow: 0 6px 24px rgba(50,50,50,0.10); text-align: center; width: 180px; transition: transform 0.2s, box-shadow 0.2s; cursor: pointer; font-size: 1.1rem; font-weight: bold; color: #3d7dca;}
+    .tile:hover { transform: scale(1.06) translateY(-3px); box-shadow: 0 12px 36px rgba(50,50,50,0.15); background: #ffcb05; color: #495a80;}
+    .pokedex-zoom-bg {
+      position: fixed; left: 0; top: 0; right: 0; bottom: 0;
+      background: rgba(28,38,46,0.82);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s;
+      z-index: 900;
+    }
+    .pokemon-banner {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 30px;
+  position: relative;
+  overflow: hidden;
+  height: 150px;
+}
+
+.pokemon-banner img {
+  width: 100px;
+  height: 100px;
+  margin: 0 15px;
+  opacity: 0;
+  transform: translateY(40px);
+  animation-fill-mode: forwards;
+}
+
+body {
+  background: #0b0f19;
+  margin: 0;
+  overflow-x: hidden;
+}
+
+.pokemon-carousel {
+  width: 100%;
+  height: 340px;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 80px;
+}
+
+.pokemon-track {
+  display: flex;
+  gap: 80px;
+  position: absolute;
+  left: 0;
+  will-change: transform;
+}
+
+.pokemon-img {
+  width: 250px;
+  height: 250px;
+  border-radius: 22px;
+  transition: transform 0.4s ease, filter 0.4s ease, opacity 0.4s ease;
+  opacity: 0.8;
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.4));
+}
+
+.pokemon-img.active {
+  transform: scale(1.3);
+  opacity: 1;
+  filter: drop-shadow(0 0 35px rgba(255, 220, 70, 0.95));
+  z-index: 5;
+}
+
+
+
+
+/* Optional hover pop effect */
+.pokemon-img:hover {
+  transform: scale(1.2);
+  filter: drop-shadow(0 0 20px rgba(255, 203, 5, 0.9));
+}
+
+
+
+
+
+
+
+
+    .pokedex-zoom-bg.active { opacity: 1; pointer-events: auto; }
+    .pokedex-zoomed { transition: transform 0.6s cubic-bezier(.5,1.5,.5,1); z-index: 999; position: relative; ; transform: scale(1);}
+    .pokedex-zoomed.active { transform: scale(2) translateY(-5%); }
+    .pokedex-toggle-btn {
+      position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%);
+      background: none; border: none; cursor: pointer; outline: none;
+      z-index: 1204; width: 70px; height: 80px; border-radius: 50%;
+      transition: box-shadow 0.2s; box-shadow: 0 6px 24px rgba(0,0,0,0.2);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .pokedex-toggle-btn:active { box-shadow: 0 2px 12px rgba(0,0,0,0.3);}
+    .pokedex-toggle-btn.cancel {
+      background: #ffcb05;
+      color: #222;
+      bottom: 2%;
+      font-size: 2.5rem;
+      border-radius: 20px;
+      width: 70px; height: 50px;
+      top: unset; right: unset;
+      box-shadow: 0 2px 10px #0003;
+    }
+    .pokemon-on-dex,
+    .pokemon-dex-controls,
+    .pokemon-on-dex-label,
+    .type-badge-on-dex {
+      position: absolute;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.33s;
+    }
+    .type-badge-on-dex {
+      left: 50%;
+      top: 2%;
+      transform: translateX(-50%);
+      width: 94px;
+      height: auto;
+      z-index: 1200;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .pokemon-on-dex {
+      left: 50%;
+      top: 55%;
+      transform: translate(-50%, -50%);
+      width: 945px;
+      z-index: 1200; user-select: none;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .pokemon-on-dex-label {
+      left: 50%; top: 7%;
+      transform: translateX(-50%);
+      color: #fff; font-size: 1.09rem; background: rgba(28,38,46,.92); border-radius: 8px; padding: 4px 16px;
+      box-shadow: 0 3px 16px #0005; z-index: 1201; font-weight: bold;
+    }
+    .pokemon-dex-controls {
+      left: 50%; top: 72%; z-index: 1202;
+      transform: translateX(-50%);
+      display: flex; gap: 218px;
+    }
+    .pokedex-arrow-btn {
+      font-size: 5.5rem;
+      color: #ffcb05;
+      background: rgba(0,0,0,0.15);
+      border: none;
+      border-radius: 60px;
+      cursor: pointer;
+      width: 50px; height: 50px;
+      
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.18s;
+      pointer-events: auto;
+    }
+    .pokedex-arrow-btn:active { background: #ffcb0560; }
+    /* Show overlays only when zoomed in */
+    .pokemon-dex-visible .pokemon-on-dex,
+    .pokemon-dex-visible .pokemon-dex-controls,
+    .pokemon-dex-visible .pokemon-on-dex-label,
+    .pokemon-dex-visible .type-badge-on-dex {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .container-3d { width: 100vw; height: 70vh; display: flex; align-items: center; justify-content: center; position: relative; z-index: 1000;}
+    model-viewer { width: 500px; height: 400px; background: none; --poster-color: transparent; z-index: 2;}
+    .news-section { padding: 40px; background: rgba(255,255,255,.95); border-radius: 20px; margin: 20px 40px; box-shadow: 0 2px 24px rgba(50,50,50,0.06);}
+    .news-title { font-size: 2rem; color: #ff6262; margin-bottom: 16px; font-weight: bold;}
+    .news-list { list-style: none; padding: 0;}
+    .news-list li { margin-bottom: 18px; font-size: 1.1rem; color: #495a80;}
+    .footer { margin-top: 40px; padding: 40px; background: #3d7dca; color: #fff; display: flex; justify-content: center; align-items: center; border-radius: 18px 18px 0 0;}
+    .footer span { font-size: 1rem; letter-spacing: 1px;}
+    #lottie-cursor { pointer-events: none; }
+    @media (max-width: 900px) {
+      .hero { flex-direction: column; text-align: center; }
+      .hero-info, .hero-img { max-width: 200%;}
+      .tiles { flex-direction: column; align-items: center;}
+      .news-section { margin: 20px 10px;}
+      .type-slider-container { flex-direction: column; gap: 24px;}
+      .container-3d { height: 55vh;}
+      model-viewer { width: 320px; height: 240px;}
+    }
+    
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <div class="navbar">
+    <div class="navbar-logo">Pokémon</div>
+    <div class="navbar-links">
+      <a href="#">Pokédex</a>
+      <a href="#">Games</a>
+      <a href="#">TCG</a>
+      <a href="#">Animation</a>
+      <a href="#">Events</a>
+      <a href="#">Login</a>
+    </div>
+  </div>
+
+  <!-- Hero Section -->
+  <div class="hero">
+    <div class="hero-info">
+      <div class="hero-title">Catch the Adventure!</div>
+      <div class="hero-desc">
+        Discover Pokémon, connect with other Trainers, and explore exciting games and stories!
+      </div>
+      <button class="hero-btn" onclick="alert('Explore Pokémon!')">Explore</button>
+    </div>
+
+    <div class="hero-img">
+      <img src="pokemon.com.png" alt="Pokémon Hero Image" />
+    </div>
+  </div>
+  <!-- End Hero Section -->
+
+  <!-- Pokémon Images Row -->
+  <div class="pokemon-carousel">
+    <div class="pokemon-track">
+    <img src="img\Pokemon Dataset\greninja.png" alt="Pokemon 1" class="pokemon-img">
+    <img src="img\Pokemon Dataset\snorlax.png" alt="Pokemon 2" class="pokemon-img">
+    <img src="img\Pokemon Dataset\pikachu.png" alt="Pokemon 3" class="pokemon-img">
+  
+
+  
+    <img src="img\Pokemon Dataset\charizard.png" alt="Pokemon 4" class="pokemon-img">
+    <img src="img\Pokemon Dataset\gyarados.png" alt="Pokemon 5" class="pokemon-img">
+    <img src="img\Pokemon Dataset\mewtwo.png" alt="Pokemon 6" class="pokemon-img">
+  </div>
+</div>
+
+
+  </div>
+  <!-- End Pokémon Row -->
+</body>
+
+
+
+
+
+
+  </div>
+  <div class="tiles">
+    <div class="tile" onclick="alert('Pokédex')">Pokédex</div>
+    <div class="tile" onclick="alert('Games')">Games</div>
+    <div class="tile" onclick="alert('TCG')">TCG</div>
+    <div class="tile" onclick="alert('Animation')">Animation</div>
+    <div class="tile" onclick="alert('Events')">Events</div>
+  </div>
+  <div class="pokedex-zoom-bg" id="pokedexZoomBg"></div>
+  <div class="container-3d">
+    <model-viewer id="pokedex-viewer"
+      src="pokemon_pokedex.glb"
+      alt="Pokédex"
+      camera-controls
+      auto-rotate
+      auto-rotate-speed="4"
+      disable-zoom
+      exposure="0.7"
+      ar
+      class="pokedex-zoomed"
+      style="background: transparent;">
+    </model-viewer>
+    <button class="pokedex-toggle-btn" id="pokedexToggleBtn" title="Open Pokédex" tabindex="0">
+      <svg id="pokedexBtnSvg" width="70" height="70" viewBox="0 0 70 70" fill="none">
+        <rect x="12" y="16" rx="9" ry="9" width="46" height="38" fill="#EB3239" stroke="#333" stroke-width="3"/>
+        <rect x="22" y="22" width="26" height="12" rx="3" fill="#E7EAF4"/>
+        <circle cx="23" cy="44" r="4" fill="#FFD700" stroke="#333" stroke-width="1.5"/>
+        <circle cx="47" cy="44" r="2.5" fill="#3D7DCA" stroke="#333" stroke-width="1"/>
+        <rect x="12" y="23" width="6" height="24" rx="3" fill="#333"/>
+        <rect x="16" y="20" width="38" height="6" rx="2" fill="#fff" opacity="0.28"/>
+      </svg>
+    </button>
+    <div class="type-badge-on-dex" id="typeBadge"></div>
+    <div id="pokemonSpriteWrapper" class="pokemon-on-dex"></div>
+    <div class="pokemon-on-dex-label" id="pokemonDexLabel" style="display:none;">Pokémon Name</div>
+    <div class="pokemon-dex-controls">
+      <button class="pokedex-arrow-btn" id="dexLeftBtn" tabindex="0">&#8678;</button>
+      <button class="pokedex-arrow-btn" id="dexRightBtn" tabindex="0">&#8680;</button>
+    </div>
+    </div>
+  <!-- Your page content here -->
+
+  <div id="card-container"></div>
+
+  <!-- Featured Cards Section (NO static cards inside .card-list!) -->
+<div class="featured-cards">
+  <h2>Featured Cards</h2>
+  <div></div>
+  <div class="card-list" id="cardList"></div>
+</div>
+
+
+   
+
+
+
+
+
+
+
+
+ <input type="text" id="search-bar" placeholder="Search Pokémon by name..."/>
+  <div id="display-area"></div>
+
+ 
+
+  </div>
+  <div class="news-section">
+    <div class="news-title">What's New</div>
+    <ul class="news-list" id="news-list"></ul>
+  </div>
+  <!-- News Card Section -->
+<div class="news-cards-row">
+  <!-- Card 1 -->
+  <div class="news-card">
+    <img class="news-img" src="https://www.pokemon.com/static-assets/content-assets/cms2/img/video-games/_tiles/pokemon-go/2025/11/07/pokemon-go-169.png" alt="Wild Area Event" />
+    <div class="news-content">
+      <div class="news-title">Before Going Wild: Prepare</div>
+      <div class="news-desc">Get ready for the Pokémon GO Wild Area: Global event, one of the biggest events of 2025.</div>
+      <a class="news-link" href="https://www.pokemon.com/us/strategy/make-the-most-of-the-pokemon-go-wild-area-global-event" target="_blank">Read more &rarr;</a>
+    </div>
+  </div>
+  <!-- Card 2 -->
+  <div class="news-card">
+    <img class="news-img" src="https://assets.pokemon.com/assets/cms2/img/pokedex/full/655.png" alt="Delphoxite" />
+    <div class="news-content">
+      <div class="news-title">Challenge the Second Pokémon Legends: Z‑A Ranked Battles Season</div>
+      <div class="news-desc">Take on players from around the globe to climb the ranks and earn in-game rewards, including Delphoxite and Greninjite.</div>
+      <a class="news-link" href="https://www.pokemon.com/us/pokemon-news/earn-delphoxite-and-greninjite-in-pokemon-legends-z-a-ranked-battles-season-2-november-2025" target="_blank">Read more &rarr;</a>
+    </div>
+  </div>
+  <!-- Card 3 -->
+  <div class="news-card">
+    <img class="news-img" src="https://assets.pokemon.com/assets/cms2/img/pokedex/full/719.png" alt="Diancie" />
+    <div class="news-content">
+      <div class="news-title">Add Diancie to Your Team in Pokémon Legends: Z‑A</div>
+      <div class="news-desc">Get Diancite as a Mystery Gift, and you’ll find an extra side mission leading to an encounter with a Mythical Pokémon.</div>
+      <a class="news-link" href="https://www.pokemon.com/us/pokemon-news/get-diancite-via-mystery-gift-and-diancie-in-pokemon-legends-z-a" target="_blank">Read more &rarr;</a>
+    </div>
+  </div>
+</div>
+
+  <div class="footer">
+    <span>© 2025 Pokémon. All rights reserved.</span>
+  </div>
+  <div id="lottie-cursor" style="position: fixed; left: 0; top: 0; width: 48px; height: 48px; pointer-events: none; z-index: 9999;"></div>
+ 
+ <!-- Add this ONCE in <head> -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.0/lottie.min.js"></script>
+<script type="module" src="https://unpkg.com/@lottiefiles/dotlottie-wc@0.8.5/dist/dotlottie-wc.js"></script>
+
+<script>
+  // === Pokéball Cursor ===
+  document.body.style.cursor = 'none';
+  const lottieCursor = lottie.loadAnimation({
+    container: document.getElementById('lottie-cursor'),
+    renderer: 'svg',
+    loop: true,
+    autoplay: true,
+    path: 'Pokeball.json'
+  });
+
+  document.addEventListener('mousemove', e => {
+    const cursor = document.getElementById('lottie-cursor');
+    cursor.style.left = (e.clientX - 24) + 'px';
+    cursor.style.top = (e.clientY - 24) + 'px';
+  });
+
+  // === News Section ===
+  const news = [
+    'Pokémon Scarlet & Violet DLC released!',
+    'TCG November Tournament announced!',
+    'Watch the latest Pokémon anime episodes!',
+    'Special Holiday Pikachu event starts next week!'
+  ];
+  const newsList = document.getElementById('news-list');
+  news.forEach(item => {
+    const li = document.createElement('li');
+    li.textContent = item;
+    newsList.appendChild(li);
+  });
+   // crousel top pokemon images //
+   const track = document.querySelector('.pokemon-track');
+let imgs = Array.from(track.children);
+
+// Clone images so the scroll never ends
+imgs.forEach(img => {
+  const clone = img.cloneNode(true);
+  track.appendChild(clone);
+});
+
+let scrollSpeed = 1; // pixels per frame
+let offset = 0;
+
+function animate() {
+  offset -= scrollSpeed;
+  const firstImg = track.children[0];
+  const imgWidth = firstImg.offsetWidth + 80; // width + gap
+
+  // When the first image moves completely offscreen, move it to end
+  if (Math.abs(offset) >= imgWidth) {
+    track.appendChild(track.children[0]);
+    offset += imgWidth;
+  }
+
+  track.style.transform = `translateX(${offset}px)`;
+  highlightCenter();
+  requestAnimationFrame(animate);
+}
+
+function highlightCenter() {
+  const centerX = window.innerWidth / 2;
+  const allImgs = document.querySelectorAll('.pokemon-img');
+  let closestImg = null;
+  let minDistance = Infinity;
+
+  allImgs.forEach(img => {
+    const rect = img.getBoundingClientRect();
+    const imgCenter = rect.left + rect.width / 2;
+    const distance = Math.abs(centerX - imgCenter);
+
+    if (distance < minDistance) {
+      minDistance = distance;
+      closestImg = img;
+    }
+  });
+
+  allImgs.forEach(img => img.classList.remove('active'));
+  if (closestImg) closestImg.classList.add('active');
+}
+
+// start animation
+animate();
+
+  // === Pokédex Data ===
+  const typeData = [
+    { type: "Grass", icon: `<svg viewBox="0 0 54 54"><polygon points="27,8 48,46 6,46" fill="#78C850" stroke="#469c31" stroke-width="2"/><circle cx="27" cy="36" r="8" fill="#a6d78a"/></svg>`, name: "BULBASAUR"},
+    {type: "Electric", icon: `<svg viewBox="0 0 54 54"><polygon points="27,8 48,46 6,46" fill="#F8D030" stroke="#b79b16" stroke-width="2"/><polygon points="22,22 38,35 27,35 33,44 13,26 27,26" fill="#fff799"/></svg>`, name: "PIKACHU"},
+    { type: "Flying", icon: `<svg viewBox="0 0 54 54"><polygon points="27,8 48,46 6,46" fill="#A890F0" stroke="#6a58af" stroke-width="2"/><path d="M12 38c2-6 11-10 32 0-11-6-15-6-28 0z" fill="#d7cff7"/></svg>`, name: "SWABLU"},
+    { type: "Fire", icon: `<svg viewBox="0 0 54 54"><polygon points="27,8 48,46 6,46" fill="#F08030" stroke="#c0451b" stroke-width="2"/><path d="M27 42c6-8 6-15-2-20 0 7-2 13-5 17 2 2 3 2 7 3z" fill="#FFD580"/></svg>`, name: "Charizard"},
+    
+    { type: "Water", icon: `<svg viewBox="0 0 54 54"><polygon points="27,8 48,46 6,46" fill="#6890F0" stroke="#244aa5" stroke-width="2"/><ellipse cx="27" cy="38" rx="12" ry="7" fill="#b7c9f7"/></svg>`, name: "Blastoise"},
+    { type: "Rock", icon: `<svg viewBox="0 0 54 54"><polygon points="27,8 48,46 6,46" fill="#B8A038" stroke="#75691c" stroke-width="2"/><polygon points="18,39 38,33 46,18 34,14 10,25" fill="#e6d8a6"/></svg>`, name: "Onix"},
+    
+    { type: "Fighting", icon: `<svg viewBox="0 0 54 54"><polygon points="27,8 48,46 6,46" fill="#C03028" stroke="#5b1410" stroke-width="2"/><rect x="17" y="27" width="20" height="10" rx="4" fill="#e09c92"/></svg>`, name: "Machamp"},
+    { type: "Normal", icon: `<svg viewBox="0 0 54 54"><polygon points="27,8 48,46 6,46" fill="#A8A878" stroke="#68686a" stroke-width="2"/><ellipse cx="27" cy="36" rx="10" ry="5" fill="#dcdcbb"/></svg>`, name: "Snorlax"}
+  ];
+
+  const POKEMON_INFOS = [
+    "Type: Grass/Poison", "Type: Fire/Flying", "Type: Electric", "Type: Water",
+    "Type: Rock/Ground", "Type: Normal/Flying", "Type: Fighting", "Type: Normal"
+  ];
+
+  let currentIdx = 0;
+  const typeElem = document.getElementById('typeBadge');
+  const labelElem = document.getElementById('pokemonDexLabel');
+  const dexBg = document.getElementById('pokedexZoomBg');
+  const toggleBtn = document.getElementById('pokedexToggleBtn');
+  const container3d = document.querySelector('.container-3d');
+  const pokedexBtnSvg = document.getElementById('pokedexBtnSvg');
+
+  // === Update Pokémon Display ===
+  function updateDexPokemon() {
+    typeElem.innerHTML = typeData[currentIdx].icon;
+    let lottieHTML = '';
+
+    switch (currentIdx) {
+      case 0: // Venusaur
+        lottieHTML = `
+          <dotlottie-wc src="https://lottie.host/c3c5730f-8d94-4d3f-a894-2e9dd69e83ef/rvjEEEbzfH.lottie"
+            style="width: 300px; height: 300px;" autoplay loop></dotlottie-wc>`;
+        break;
+      case 1: // Charizard
+        lottieHTML = `
+          <dotlottie-wc src="https://lottie.host/0eebd6c9-8c8f-4d71-9504-830bd78f5832/YffRV4kdim.lottie"
+            style="width: 300px; height: 300px;" autoplay loop></dotlottie-wc>`;
+        break;
+      case 2: // Pikachu
+        lottieHTML = `
+          <dotlottie-wc src="https://lottie.host/f6b7bd9c-eb5d-4a0d-8728-a2b4f815c6eb/6VheCBwZHa.lottie"
+            style="width: 300px; height: 300px;" autoplay loop></dotlottie-wc>`;
+        break;
+      default: // Placeholder
+        lottieHTML = `
+          <dotlottie-wc src="https://lottie.host/0eebd6c9-8c8f-4d71-9504-830bd78f5832/YffRV4kdim.lottie"
+            style="width: 145px; height: 145px;" autoplay loop></dotlottie-wc>`;
+    }
+
+    document.getElementById('pokemonSpriteWrapper').innerHTML = lottieHTML;
+    labelElem.textContent = `${typeData[currentIdx].name} (${POKEMON_INFOS[currentIdx]})`;
+    labelElem.style.display = '';
+  }
+
+  // === Navigation Buttons ===
+  document.getElementById('dexLeftBtn').onclick = () => {
+    currentIdx = (currentIdx - 1 + typeData.length) % typeData.length;
+    updateDexPokemon();
+  };
+  document.getElementById('dexRightBtn').onclick = () => {
+    currentIdx = (currentIdx + 1) % typeData.length;
+    updateDexPokemon();
+  };
+
+  // === Pokédex Toggle ===
+  let pokedexOpen = false;
+  toggleBtn.onclick = e => {
+    e.stopPropagation();
+    if (!pokedexOpen) {
+      dexBg.classList.add('active');
+      document.querySelector('.pokedex-zoomed').classList.add('active');
+      container3d.classList.add('pokemon-dex-visible');
+      pokedexOpen = true;
+      toggleBtn.classList.add('cancel');
+      toggleBtn.innerHTML = '<span style="font-size:3rem;line-height:70px;font-weight:900;">&times;</span>';
+      setTimeout(updateDexPokemon, 210);
+    } else {
+      dexBg.classList.remove('active');
+      document.querySelector('.pokedex-zoomed').classList.remove('active');
+      container3d.classList.remove('pokemon-dex-visible');
+      pokedexOpen = false;
+      toggleBtn.classList.remove('cancel');
+      toggleBtn.innerHTML = pokedexBtnSvg.outerHTML;
+      document.getElementById('pokemonSpriteWrapper').innerHTML = '';
+      labelElem.style.display = 'none';
+      typeElem.innerHTML = '';
+    }
+  };
+
+  // === Initial Reset ===
+  pokedexOpen = false;
+  toggleBtn.classList.remove('cancel');
+  document.getElementById('pokemonSpriteWrapper').innerHTML = '';
+  labelElem.style.display = 'none';
+  typeElem.innerHTML = '';
+  
+  const cards = [
+  { name: "Pikachu", details: "Lightning · Basic | Rare Secret<br>#160 | swsh12pt5", img: "https://images.pokemontcg.io/swsh12pt5/160.png" },
+  { name: "Onix", details: "Lightning · VMAX | Rare Rainbow<br>#SWSH184 | swshp", img: "https://images.pokemontcg.io/swsh8/138_hires.png" },
+  { name: "Flareon VMAX", details: "Fire · VMAX | Rare Rainbow<br>#SWSH180 | swshp", img: "https://images.pokemontcg.io/swshp/SWSH180.png" },
+  { name: "Vaporeon VMAX", details: "Water · VMAX | Rare Rainbow<br>#SWSH182 | swshp", img: "https://images.pokemontcg.io/swshp/SWSH182.png" },
+  
+];
+const cardList = document.getElementById('cardList');
+cards.forEach((c, idx) => {
+  const cardDiv = document.createElement('div');
+  cardDiv.className = 'card';
+  cardDiv.setAttribute('tabindex', 0);
+  cardDiv.innerHTML = `
+    <div class="card-inner">
+      <div class="card-face card-front">
+        <img class="card-img" src="${c.img}" alt="${c.name}">
+        <div class="card-info">
+          <div class="name">${c.name}</div>
+          <div class="details">${c.details}</div>
+        </div>
+        <div class="card-holo"></div>
+      </div>
+      <div class="card-face card-back">
+        <img class="card-back-img" src="https://tcg.pokemon.com/assets/img/global/tcg-card-back-2x.jpg" alt="Pokémon Card Back">
+        <div class="info">${c.name}</div>
+        <div class="number">Pokémon Trading Card Game</div>
+      </div>
+    </div>
+  `;
+  const cardInner = cardDiv.querySelector('.card-inner');
+  cardDiv.addEventListener('click', () => {
+    // If card is already selected and flipped, clicking again flips back and deselects
+    if (cardDiv.classList.contains('selected') && cardDiv.classList.contains('flipped')) {
+      cardDiv.classList.remove('flipped', 'selected');
+      cardInner.classList.remove('flipping');
+      cardInner.style.transform = "";
+      return;
+    }
+    // Otherwise, select this card and reset others
+    document.querySelectorAll('.card').forEach(c2 => {
+      c2.classList.remove('selected', 'flipped');
+      c2.querySelector('.card-inner').classList.remove('flipping');
+      c2.querySelector('.card-inner').style.transform = "";
+    });
+    cardDiv.classList.add('selected');
+    cardInner.classList.add('flipping');
+    setTimeout(() => cardInner.classList.remove('flipping'), 1050);
+  });
+  // Allow double click or Enter/Space to flip
+  cardDiv.addEventListener('dblclick', (e) => {
+    e.stopPropagation();
+    cardDiv.classList.toggle('flipped');
+  });
+  cardDiv.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') cardDiv.classList.toggle('flipped');
+  });
+  // 3D tilt effect on pointer move
+  cardDiv.addEventListener('pointermove', (e) => {
+    const rect = cardDiv.getBoundingClientRect();
+    const mouseX = e.clientX - rect.left;
+    const mouseY = e.clientY - rect.top;
+    const centerX = rect.width / 2;
+    const centerY = rect.height / 2;
+    const xFraction = (mouseX - centerX) / centerX;
+    const yFraction = (mouseY - centerY) / centerY;
+    const rotateX = yFraction * 40;
+    const rotateY = xFraction * 40;
+    const flipBase = cardDiv.classList.contains("flipped") ? 180 : 0;
+    cardInner.style.transform = `perspective(600px) rotateX(${-rotateX}deg) rotateY(${rotateY + flipBase}deg)`;
+    
+    
+  } );
+  cardDiv.addEventListener('pointerleave', () => {
+    if (!cardDiv.classList.contains("flipped"))
+      cardInner.style.transform = "";
+  });
+  cardList.appendChild(cardDiv);
+});
+
+window.addEventListener('DOMContentLoaded', () => {
+  const first = document.querySelector('.card');
+  if (first) first.classList.add('selected');
+});
+
+
+
+
+
+let pokemonCards = [];
+fetch('cards.json')
+  .then(response => response.json())
+  .then(data => {
+    pokemonCards = Array.isArray(data) ? data : Object.values(data);
+  });
+
+const displayArea = document.getElementById('display-area');
+const cardBackImageUrl = "https://tcg.pokemon.com/assets/img/global/tcg-card-back-2x.jpg";
+
+document.getElementById('search-bar').addEventListener('input', function () {
+  const searchValue = this.value.trim().toLowerCase();
+  if (!searchValue) {
+    displayArea.innerHTML = '';
+    return;
+  }
+  const selectedPokemonCard = pokemonCards.find(
+    card => card.name.toLowerCase().includes(searchValue)
+  );
+  if (!selectedPokemonCard) {
+    displayArea.innerHTML = '';
+    return;
+  }
+  displayArea.innerHTML = `
+    <div class="flip-wrapper">
+      <div class="pokemon-card" data-rarity="rare-rainbow" id="selected-pokemon-card">
+        <div class="card-side front-face">
+          <img src="${selectedPokemonCard.images.large || selectedPokemonCard.images.small}" alt="">
+        </div>
+        <div class="card-side back-face">
+          <img class="card-back-img" src="${cardBackImageUrl}" alt="Pokémon Card Back">
+        </div>
+        <div class="card-glare"></div>
+      </div>
+    </div>
+  `;
+  enableTiltGlareAndFlipEffect();
+});
+
+function enableTiltGlareAndFlipEffect() {
+  const cardElement = document.getElementById('selected-pokemon-card');
+  if (!cardElement) return;
+
+  let tiltX = 0, tiltY = 0;
+  let isCardFlipped = false;
+
+  function updateCardTransform() {
+    if (isCardFlipped) {
+      cardElement.style.transform =
+        `perspective(800px) scale(1.04) rotateX(${-tiltX}deg) rotateY(${180 + tiltY}deg)`;
+    } else {
+      cardElement.style.transform =
+        `perspective(800px) scale(1.04) rotateX(${-tiltX}deg) rotateY(${tiltY}deg)`;
+    }
+  }
+
+  cardElement.addEventListener('mousemove', function (event) {
+    const rect = cardElement.getBoundingClientRect();
+    const mouseX = event.clientX - rect.left,
+          mouseY = event.clientY - rect.top;
+    const centerX = rect.width / 2, centerY = rect.height / 2;
+    const normX = (mouseX - centerX) / centerX;
+    const normY = (mouseY - centerY) / centerY;
+    tiltX = normY * 12;
+    tiltY = normX * 12;
+    updateCardTransform();
+
+    // Glare
+    cardElement.style.setProperty('--pointer-x', `${(mouseX / rect.width * 100).toFixed(1)}%`);
+    cardElement.style.setProperty('--pointer-y', `${(mouseY / rect.height * 100).toFixed(1)}%`);
+    const dist = Math.sqrt(normX*normX + normY*normY);
+    cardElement.style.setProperty('--pointer-from-center', dist.toFixed(3));
+    cardElement.style.setProperty('--pointer-from-left', (mouseX/rect.width).toFixed(3));
+    cardElement.style.setProperty('--pointer-from-top', (mouseY/rect.height).toFixed(3));
+  });
+
+  cardElement.addEventListener('mouseleave', function () {
+    tiltX = 0;
+    tiltY = 0;
+    updateCardTransform();
+    cardElement.style.setProperty('--pointer-x', `50%`);
+    cardElement.style.setProperty('--pointer-y', `53%`);
+    cardElement.style.setProperty('--pointer-from-center', `0.7`);
+    cardElement.style.setProperty('--pointer-from-left', `0.5`);
+    cardElement.style.setProperty('--pointer-from-top', `0.53`);
+  });
+
+  cardElement.addEventListener('click', function () {
+    tiltX = 0;
+    tiltY = 0;
+    updateCardTransform();
+
+    isCardFlipped = !isCardFlipped;
+    cardElement.classList.toggle('flipped', isCardFlipped);
+    cardElement.style.transition = "transform 0.75s cubic-bezier(.58,.05,.44,1.23)";
+    updateCardTransform();
+
+    setTimeout(() => {
+      cardElement.style.transition = "transform 0.2s cubic-bezier(.07,.94,.54,1.27)";
+    }, 900);
+  });
+}
+
+
+
+
+</script>
+
+
+</body>
+</html>
